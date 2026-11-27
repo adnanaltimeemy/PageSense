@@ -94,7 +94,7 @@ If a future version of PageSense changes how it handles data, for example by add
 ## Contact
 
 Adnan Altimeemy, Manchester, United Kingdom<br>
-Email: **[add your support email]**
+Email: **adnanaltimeemy@gmail.com**
 
 ---
 
