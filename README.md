@@ -64,105 +64,13 @@ Also included:
 - **iOS 18.0+** simulator or device
 - No CocoaPods, Swift packages or API keys
 
-### Build and run
-
-```bash
-git clone https://github.com/<your-username>/PageSense.git
-cd PageSense
-open PageSense.xcodeproj
-```
-
-1. Select the **PageSense** target, open **Signing & Capabilities**, and choose your team.
-2. If needed, change the bundle ID from `com.adnanaltimeemy.pagesense` to one you own.
-3. Choose an iPhone or iPad simulator and press **⌘R**.
-
-> [!NOTE]
-> The project uses Xcode's synchronised folders. Any file you add under `PageSense/` joins the target automatically, so you don't need to edit `project.pbxproj`.
-
-## Architecture
-
-```mermaid
-flowchart TD
-    V["SwiftUI views<br/>Onboarding · For You · Trending · Explore · Shelf · Profile · Book detail"]
-    S["LibraryStore<br/>@Observable profile, shelf, hidden books"]
-    E["RecommendationEngine<br/>scores books and writes reasons"]
-    O["OpenLibraryService<br/>trending, subjects, search, descriptions"]
-    U[("UserDefaults (JSON)<br/>on device only")]
-    B["Bundled catalogues<br/>55 books · 12 trend themes"]
-    OL{{"openlibrary.org<br/>HTTPS, no API key"}}
-
-    V --> S
-    V --> O
-    S --> E
-    S --> U
-    E --> B
-    O --> OL
-```
-
-Every screen reads from `LibraryStore`, which ranks the bundled catalogue through the recommendation engine. Only `OpenLibraryService` makes network calls, so the app still works when those calls fail.
-
-### Project structure
-
-```text
-PageSense/
-├── PageSense.xcodeproj
-├── PageSense/
-│   ├── App/              PageSenseApp, RootView, MainTabView, Theme
-│   ├── Models/           Book, TrendTopic, ShelfEntry, ReaderProfile,
-│   │                     Hobby, Mood, Lifestyle, BookLength
-│   ├── Data/             BookCatalog (55 books), TrendCatalog (12 themes)
-│   ├── Services/         RecommendationEngine, OpenLibraryService, LibraryStore
-│   ├── Views/
-│   │   ├── Onboarding/   OnboardingView, LifestyleCard
-│   │   ├── Screens/      ForYou, Trending, Explore, Shelf, Profile, BookDetail
-│   │   └── Components/   BookCover, BookCard, BookRow, BookCarousel,
-│   │                     ChipPicker, FlowLayout, StarRating
-│   └── Assets.xcassets   AppIcon (light, dark, tinted), AccentColor
-├── Docs/
-│   ├── PRIVACY_POLICY.md
-│   ├── USER_GUIDE.md
-│   └── images/architecture.png
-└── README.md
-```
-
-## Recommendation engine
-
-Each book gets a score from five signals, and the For You feed sorts books by that score. See [`RecommendationEngine.swift`](PageSense/Services/RecommendationEngine.swift).
-
-| Signal | Weight | Example reason shown |
-| --- | --- | --- |
-| Hobbies | +3 for each matching hobby | *For your love of cooking* |
-| Lifestyle | +1 for the right length, +0.6 for each matching mood, +0.8 for a related topic | *Easy to finish on your commute* |
-| Moods | +1.2 for each preferred mood | *Cosy, just as you like it* |
-| Trends | +1.5 for each followed trend, plus momentum × 5 × trend slider | *Trending: Romantasy* |
-| Daily rotation | 0–0.8, changes each day | — |
-
-- Finished books and books marked **Not interested** are excluded.
-- Rating a book **4★ or higher** adds its main hobby to the reader's profile.
-- **More like this** ranks books by shared hobbies, moods, trends and author.
-
-### Customising the catalogue
-
-- **Add a book:** add an entry in [`Data/BookCatalog.swift`](PageSense/Data/BookCatalog.swift) with its hobbies, moods, trend IDs and a `trendScore` from 0 to 100.
-- **Add or retire a trend theme:** edit [`Data/TrendCatalog.swift`](PageSense/Data/TrendCatalog.swift).
-
-## Privacy
-
 PageSense collects no personal data. It has no accounts, analytics, ads or tracking. Profiles and shelves are stored only on the device, and Open Library requests contain only a subject, search term or book ID.
 
-📄 Read the full [Privacy Policy](Docs/PRIVACY_POLICY.md). The App Store privacy label is **Data Not Collected**.
+📄 Read the full [Privacy Policy](/PRIVACY_POLICY.md). The App Store privacy label is **Data Not Collected**.
 
 ## User guide
 
-📘 See the [User Guide](Docs/USER_GUIDE.md) for onboarding, each tab, tips and troubleshooting.
-
-## Roadmap
-
-- [ ] Load trend themes from remote JSON so they can change without an app update
-- [ ] Sync the shelf across devices with iCloud (CloudKit)
-- [ ] Add a home-screen widget for the daily pick
-- [ ] Generate AI "why you'll love it" blurbs
-- [ ] Add Google Books data for page counts and ratings
+📘 See the [User Guide](/USER_GUIDE.md) for onboarding, each tab, tips and troubleshooting.
 
 ## Acknowledgements
 
